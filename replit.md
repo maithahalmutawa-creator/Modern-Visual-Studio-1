@@ -4,6 +4,13 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Run & Operate
 
+- LUNA's publishable website is the `artifacts/luna-jewelry` web artifact at `/`. The canvas sandbox remains a development-only reference, not the production website.
+- Website development: `pnpm --filter @workspace/luna-jewelry run dev` (managed workflow supplies `PORT` and `BASE_PATH`).
+- Production build: `pnpm --filter @workspace/luna-jewelry run build`. Artifact environment supplies `PORT=21053` and `BASE_PATH=/`.
+- Production start, from repository root: `node artifacts/luna-jewelry/server.mjs`. It listens on `0.0.0.0:$PORT`, serves `dist/public`, and falls back to `index.html` for document routes.
+- Production regression checks after building: `pnpm --filter @workspace/luna-jewelry run test:production`.
+- Keep the existing Autoscale deployment. Publishing is configured through the web artifact manifest; do not configure a root `.replit` run command or publish the canvas sandbox.
+- The production server supports the approved component's `/__mockup/images/` URLs as an alias to its own deployed images; it does not depend on the sandbox server.
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages

@@ -1,0 +1,1 @@
+- [LUNA publishing boundaries](luna-publishing.md) — preserve the approved canvas reference and publish its unchanged storefront separately.

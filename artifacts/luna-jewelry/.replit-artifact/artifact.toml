@@ -1,0 +1,26 @@
+kind = "web"
+previewPath = "/"
+title = "LUNA Jewelry"
+description = "The existing LUNA Jewelry storefront, unchanged in appearance and behavior, with a production build and homepage suitable for publishing."
+version = "1.0.0"
+id = "artifacts/luna-jewelry"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21053
+
+[services.development]
+run = "pnpm --filter @workspace/luna-jewelry run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/luna-jewelry", "run", "build" ]
+run = [ "node", "artifacts/luna-jewelry/server.mjs" ]
+
+[services.production.health.startup]
+path = "/"
+
+[services.env]
+PORT = "21053"
+BASE_PATH = "/"
