@@ -64,10 +64,11 @@ test("missing assets, API requests, hidden files, and non-GET methods do not get
   assert.equal(await head.text(), "");
 });
 
-test("published component remains identical to the approved canvas component", async () => {
-  const original = await readFile(new URL("../mockup-sandbox/src/components/mockups/luna-storefront/Storefront.tsx", import.meta.url), "utf8");
+test("storefront uses the live catalog and preserves approved styling", async () => {
   const production = await readFile(new URL("./src/Storefront.tsx", import.meta.url), "utf8");
-  assert.equal(production, original);
+  assert.match(production, /useProducts\(\)/);
+  assert.doesNotMatch(production, /const products: Product\[\] = \[/);
+  assert.match(production, /<Account\/>/);
   const originalStyles = await readFile(new URL("../mockup-sandbox/src/components/mockups/luna-storefront/_group.css", import.meta.url), "utf8");
   const productionStyles = await readFile(new URL("./src/_group.css", import.meta.url), "utf8");
   assert.equal(productionStyles, originalStyles);

@@ -4,19 +4,10 @@ import {
   Search, ShoppingBag, Sparkles, X, Copy, Play, Instagram, Mail, Trash2,
 } from "lucide-react";
 import "./_group.css";
+import { Account } from "@/components/account";
+import { useProducts, type Product } from "@/hooks/use-products";
 
-type Product = { id: number; name: string; category: string; price: number; image: string; description: string; note: string };
 type CartItem = { id: number; quantity: number };
-const products: Product[] = [
-  { id: 1, name: "The North Star Signet", category: "Rings", price: 24.5, image: "luna-ring.png", description: "A small garnet set in a softly sculpted gold signet. For the one who always finds her way.", note: "Gold vermeil · Garnet" },
-  { id: 2, name: "Moonlit Keepsake", category: "Necklaces", price: 29.0, image: "luna-necklace.png", description: "A delicate crescent and pearl to keep close, wherever your story takes you.", note: "18k gold plated · Freshwater pearl" },
-  { id: 3, name: "A Little Orbit Hoops", category: "Earrings", price: 18.75, image: "luna-earrings.png", description: "Light-catching huggies made for everyday rituals and nights worth remembering.", note: "Recycled sterling silver · Gold finish" },
-  { id: 4, name: "The Every Chapter Chain", category: "Bracelets", price: 22.0, image: "luna-bracelet.png", description: "A fine chain with a tiny heart charm; made to collect your most-loved moments.", note: "Gold vermeil · Adjustable" },
-  { id: 5, name: "Initial, Always", category: "Charms", price: 12.5, image: "luna-necklace.png", description: "A personal little charm, chosen for you or someone who feels like home.", note: "Personalizable · Gold plated" },
-  { id: 6, name: "Golden Hour Signet", category: "Rings", price: 26.0, image: "luna-ring.png", description: "A sculptural, everyday ring with a sun-warmed glow and a story all its own.", note: "Gold vermeil · Adjustable" },
-  { id: 7, name: "Soft-spoken Pearl Drops", category: "Earrings", price: 21.5, image: "luna-earrings.png", description: "A little polish, a little play. Petite pearl drops that move with you.", note: "Freshwater pearl · Gold plated" },
-  { id: 8, name: "The Sunday Bracelet", category: "Bracelets", price: 19.0, image: "luna-bracelet.png", description: "A gentle reminder to make room for the moments that feel like yours.", note: "Gold plated · Adjustable clasp" },
-];
 const categories = ["All pieces", "Rings", "Necklaces", "Bracelets", "Earrings", "Charms"];
 const FLOW_PROMPT = `Create a 15-second vertical luxury jewelry campaign for LUNA Jewelry, a contemporary affordable-luxury brand for young women. Visual language: warm ivory, champagne gold, soft natural light, tactile close-ups, refined editorial camera movement, intimate and self-assured. No text baked into imagery; reserve elegant clean negative space for titles. Timeline: 0–3 seconds: open on a quiet, striking close-up and display the hook “Your jewelry should be as unique as you.” 3–6 seconds: macro close-up of gold jewelry catching warm light, delicate movement and rich realistic detail. 6–9 seconds: celebrate individuality through a young woman choosing and wearing pieces that feel personal, natural, expressive and authentic. 9–12 seconds: transition to a clean ivory end card with the LUNA crescent moon mark and the exact slogan “Wear Your Story.” 12–15 seconds: finish with “Discover Your Story. Shop LUNA.” and a graceful final shimmer. Tone: intimate, optimistic, modern, quietly confident. Keep pacing graceful, transitions soft, and jewelry the hero.`;
 
@@ -29,7 +20,9 @@ function BrandMark({ light = false }: { light?: boolean }) {
 }
 
 export function Storefront() {
-  const [cart, setCart] = useState<CartItem[]>(() => { try { return JSON.parse(localStorage.getItem("luna-cart") || "[]"); } catch { return []; } });
+  const { products, loading: productsLoading, error: productsError, retry: retryProducts } = useProducts();
+  const [savedCart, setCart] = useState<CartItem[]>(() => { try { return JSON.parse(localStorage.getItem("luna-cart") || "[]"); } catch { return []; } });
+  const cart = savedCart.filter((item) => products.some((product) => product.id === item.id));
   const [favorites, setFavorites] = useState<number[]>(() => { try { return JSON.parse(localStorage.getItem("luna-favorites") || "[]"); } catch { return []; } });
   const [category, setCategory] = useState("All pieces");
   const [query, setQuery] = useState("");
@@ -45,15 +38,15 @@ export function Storefront() {
   const [copied, setCopied] = useState(false);
   const videoRef = useRef<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = savedCart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + (products.find((p) => p.id === item.id)?.price || 0) * item.quantity, 0);
   const visibleProducts = useMemo(() => products.filter((p) =>
     (category === "All pieces" || p.category === category) &&
     (!favoritesOnly || favorites.includes(p.id)) &&
     `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query.toLowerCase())
-  ), [category, favoritesOnly, favorites, query]);
+  ), [category, favoritesOnly, favorites, query, products]);
 
-  useEffect(() => { localStorage.setItem("luna-cart", JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem("luna-cart", JSON.stringify(savedCart)); }, [savedCart]);
   useEffect(() => { localStorage.setItem("luna-favorites", JSON.stringify(favorites)); }, [favorites]);
   useEffect(() => {
     if (!toast) return;
@@ -120,6 +113,7 @@ export function Storefront() {
           <button onClick={() => navTo("home")} className="hover:text-[#702F42]">Home</button><button onClick={() => navTo("shop")} className="hover:text-[#702F42]">Shop</button><button onClick={() => navTo("collections")} className="hover:text-[#702F42]">Collections</button><button onClick={() => navTo("about")} className="hover:text-[#702F42]">About Us</button>
         </nav>
         <div className="flex items-center gap-4 sm:gap-5">
+          <Account/>
           <button className="p-1" aria-label={searchOpen ? "Close search" : "Open search"} onClick={() => { setSearchOpen(!searchOpen); setTimeout(() => document.getElementById("luna-search")?.focus(), 60); }}><Search size={19} strokeWidth={1.4}/></button>
           <button className="relative p-1" aria-label={`Favorites, ${favorites.length} saved`} onClick={openFavorites}><Heart size={19} strokeWidth={1.4} fill={favorites.length ? "#702F42" : "none"}/>{favorites.length > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#C9A66B]"/>}</button>
           <button className="relative p-1" aria-label={`Shopping bag, ${cartCount} items`} onClick={() => setCartOpen(true)}><ShoppingBag size={19} strokeWidth={1.4}/><span className="absolute -right-2 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#702F42] px-1 text-[9px] text-white">{cartCount}</span></button>
@@ -156,7 +150,7 @@ export function Storefront() {
           <div><p className="mb-2 text-[9px] uppercase tracking-[.24em] text-[#9a784a]">{favoritesOnly ? "A little collection, just for you" : "The LUNA edit"}</p><h2 className="luna-serif text-[34px] text-[#702F42]">{favoritesOnly ? "Your saved pieces" : "Meet your next keepsake."}</h2></div>
           <button onClick={() => { setFavoritesOnly(false); setCategory("All pieces"); setQuery(""); }} className="flex items-center gap-2 text-[10px] tracking-[.1em] text-[#702F42] hover:underline">{favoritesOnly ? "View all pieces" : `${visibleProducts.length} pieces`} <ArrowRight size={14}/></button>
         </div>
-        {visibleProducts.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-12">
+        {productsLoading ? <p role="status" className="py-12 text-center text-sm text-[#776c68]">Loading your next keepsake…</p> : productsError ? <div role="alert" className="border border-[#d9cbc0] p-8 text-center text-sm text-[#702F42]"><p>{productsError}</p><button onClick={retryProducts} className="mt-4 underline underline-offset-4">Try again</button></div> : visibleProducts.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-12">
           {visibleProducts.map((product, index) => <article key={product.id} className="group luna-reveal" style={{ animationDelay: `${index * 55}ms` }}>
             <div className="luna-photo relative aspect-[.79] cursor-pointer overflow-hidden bg-[#eee7df]" onClick={() => setSelected(product)} role="button" tabIndex={0} aria-label={`View ${product.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(product); } }}>
               <img src={`/__mockup/images/${product.image}`} alt={product.name} className="h-full w-full object-cover"/>
@@ -225,7 +219,12 @@ export function Storefront() {
 
     {cartOpen && <div className="fixed inset-0 z-[70] flex justify-end" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCartOpen(false); }}><div className="absolute inset-0 bg-[#25191c]/45"/><aside className="relative flex h-full w-full max-w-[460px] flex-col bg-[#FAF7F2] shadow-2xl" role="dialog" aria-modal="true" aria-label="Shopping bag">
       <div className="flex items-center justify-between border-b border-[#e7dcd1] px-6 py-5"><div><p className="text-[9px] uppercase tracking-[.2em] text-[#9a784a]">Your LUNA edit</p><h2 className="luna-serif mt-1 text-2xl text-[#702F42]">Shopping bag <span className="font-sans text-sm">({cartCount})</span></h2></div><button aria-label="Close shopping bag" onClick={() => setCartOpen(false)}><X size={21}/></button></div>
+      {productsLoading ? <p role="status" className="px-6 py-8 text-sm">Loading your saved bag…</p> : productsError ? <div role="alert" className="px-6 py-8 text-sm"><p>Your bag is saved. Reconnect the collection to see current prices.</p><button onClick={retryProducts} className="mt-4 text-[#702F42] underline">Try again</button></div> : <>
       {cart.length ? <><div className="flex-1 overflow-y-auto px-6">{cart.map((item) => { const product = products.find((p) => p.id === item.id)!; return <div key={item.id} className="flex gap-4 border-b border-[#e7dcd1] py-5"><img src={`/__mockup/images/${product.image}`} alt="" className="h-24 w-20 object-cover"/><div className="flex flex-1 flex-col justify-between"><div className="flex justify-between gap-3"><div><p className="text-[11px] font-medium">{product.name}</p><p className="mt-1 text-[9px] text-[#887b77]">{product.category}</p></div><span className="text-[10px] text-[#702F42]">{money(product.price * item.quantity)}</span></div><div className="flex items-center justify-between"><div className="flex items-center border border-[#ded2c8]"><button className="p-2" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateQuantity(product.id, -1)}><Minus size={12}/></button><span className="w-6 text-center text-[10px]">{item.quantity}</span><button className="p-2" aria-label={`Increase ${product.name} quantity`} onClick={() => updateQuantity(product.id, 1)}><Plus size={12}/></button></div><button onClick={() => setCart((current) => current.filter((entry) => entry.id !== product.id))} className="inline-flex items-center gap-1 text-[9px] text-[#887b77] hover:text-[#702F42]"><Trash2 size={12}/> Remove</button></div></div></div>; })}</div><div className="border-t border-[#e7dcd1] px-6 py-5"><div className="flex justify-between text-[11px]"><span>Subtotal</span><span>{money(subtotal)}</span></div><p className="mt-2 text-[9px] text-[#887b77]">Shipping and any applicable taxes are calculated at checkout.</p><div className="mt-4 flex justify-between border-t border-[#e7dcd1] pt-4 text-[12px] font-medium"><span>Total</span><span className="text-[#702F42]">{money(subtotal)}</span></div><button onClick={() => { setCartOpen(false); setToast("Your bag is saved. Checkout isn’t part of this preview."); }} className="mt-5 w-full bg-[#702F42] py-4 text-[10px] uppercase tracking-[.19em] text-white hover:bg-[#5d2536]">Continue to checkout</button><p className="mt-3 text-center text-[9px] text-[#9b8c86]">A preview only · no payment is taken</p></div></> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><ShoppingBag size={28} className="text-[#c9a66b]"/><h3 className="luna-serif mt-5 text-2xl text-[#702F42]">Nothing in your bag, just yet.</h3><p className="mt-2 text-[11px] leading-6 text-[#887b77]">Your next favorite might be waiting in the collection.</p><button onClick={() => { setCartOpen(false); navTo("shop"); }} className="mt-6 border-b border-[#702F42] pb-1 text-[10px] uppercase tracking-[.17em] text-[#702F42]">Find your piece</button></div>}
+      </>}
+      {!productsLoading && !productsError && savedCart.some((item) => !products.some((product) => product.id === item.id)) && <div className="border-t border-[#e7dcd1] px-6 py-4 text-xs text-[#702F42]">
+        {productsLoading ? <p role="status">Loading your saved bag…</p> : productsError ? <p role="alert">Your bag is saved. Prices are unavailable until the collection reconnects.</p> : savedCart.filter((item) => !products.some((product) => product.id === item.id)).map((item) => <div key={item.id} className="flex justify-between gap-3 py-2"><span>Saved item #{item.id} is no longer available.</span><button onClick={() => setCart((current) => current.filter((entry) => entry.id !== item.id))} className="underline">Remove</button></div>)}
+      </div>}
     </aside></div>}
 
     {selected && <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#25191c]/55 p-4 sm:p-8" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><div ref={dialogRef} tabIndex={-1} onKeyDown={dialogKeyDown} role="dialog" aria-modal="true" aria-labelledby="product-title" className="relative my-auto grid w-full max-w-[850px] overflow-hidden bg-[#FAF7F2] shadow-2xl sm:grid-cols-2"><button onClick={() => setSelected(null)} aria-label="Close product details" className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#FAF7F2]/90"><X size={18}/></button><div className="h-[300px] bg-[#eee7df] sm:h-[520px]"><img src={`/__mockup/images/${selected.image}`} alt={selected.name} className="h-full w-full object-cover"/></div><div className="flex flex-col justify-center p-6 sm:p-10"><p className="text-[9px] uppercase tracking-[.22em] text-[#9a784a]">{selected.category} · LUNA keepsake</p><h2 id="product-title" className="luna-serif mt-3 text-[32px] leading-tight text-[#702F42]">{selected.name}</h2><p className="mt-3 text-[11px] text-[#887b77]">{selected.note}</p><p className="mt-6 text-[12px] leading-7 text-[#665b57]">{selected.description}</p><p className="luna-serif mt-7 text-2xl text-[#702F42]">{money(selected.price)}</p><div className="mt-7 flex gap-3"><button onClick={() => addToCart(selected)} className="flex flex-1 items-center justify-center gap-2 bg-[#702F42] px-4 py-4 text-[9px] uppercase tracking-[.16em] text-white hover:bg-[#592336]"><ShoppingBag size={15}/> Add to bag</button><button onClick={() => toggleFavorite(selected.id)} aria-label={`${favorites.includes(selected.id) ? "Remove from" : "Add to"} favorites`} className="flex h-12 w-12 items-center justify-center border border-[#d9cbc0] text-[#702F42]"><Heart size={18} fill={favorites.includes(selected.id) ? "#702F42" : "none"}/></button></div><p className="mt-4 text-[9px] leading-5 text-[#9b8c86]">Designed to be worn, loved and lived in. Complimentary delivery over KD 35.</p></div></div></div>}

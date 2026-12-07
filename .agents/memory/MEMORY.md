@@ -1,1 +1,2 @@
 - [LUNA publishing boundaries](luna-publishing.md) — preserve the approved canvas reference and publish its unchanged storefront separately.
+- [Supabase scope](supabase-scope.md) — use the user's existing Supabase project for live products and accounts; do not substitute Replit's database.

@@ -1,0 +1,16 @@
+---
+name: Supabase scope
+description: User-required hosting boundary for product data and account authentication.
+---
+
+Use the user's existing Supabase project for live products and Supabase Auth.
+Do not create a replacement website or use Replit's built-in database for this
+feature. Preserve the website's branding, colors, layout, shopping features, and
+mobile behavior.
+
+**Why:** The user explicitly requested their existing Supabase project and
+Supabase Auth rather than a new website or Replit database.
+
+**How to apply:** Use the Supabase MCP connection to inspect and manage that
+existing project. Keep account UI additions consistent with the current design
+and leave the canvas design reference intact.

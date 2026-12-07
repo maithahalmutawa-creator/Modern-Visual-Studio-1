@@ -37,6 +37,9 @@ _Populate as you build — non-obvious choices a reader couldn't infer from the 
 
 ## Product
 
+- The existing LUNA storefront now reads products and authenticates accounts using the user's existing Supabase project, not the workspace database. See `artifacts/luna-jewelry/SUPABASE.md`.
+- Supabase browser configuration is supplied through `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Replit Secrets. Never embed a privileged Supabase key in the app.
+
 _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
