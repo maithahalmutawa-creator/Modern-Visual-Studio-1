@@ -14,3 +14,18 @@ Supabase Auth rather than a new website or Replit database.
 **How to apply:** Use the Supabase MCP connection to inspect and manage that
 existing project. Keep account UI additions consistent with the current design
 and leave the canvas design reference intact.
+
+## Authentication testing
+
+Keep email confirmation enabled and use a controlled, deliverable temporary
+mailbox when testing registration without a user-supplied account. Clean up
+the disposable mailbox and only the exact Supabase test user after testing.
+
+**Why:** This project's Supabase Auth rejected reserved `example.com` test
+addresses. A disposable inbox allowed the real confirmation, login, session,
+and logout flow to be exercised without the user's credentials or a security
+bypass.
+
+**How to apply:** Verify email delivery and consume the actual confirmation
+link. Do not pre-confirm users in SQL or inject browser sessions to claim the
+registration flow passed. Never record generated passwords or email tokens.
