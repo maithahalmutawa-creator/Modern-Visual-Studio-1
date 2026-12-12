@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install",
+  "buildCommand": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/luna-jewelry run build",
+  "outputDirectory": "artifacts/luna-jewelry/dist/public",
+  "rewrites": [
+    {
+      "source": "/__mockup/images/:path*",
+      "destination": "/images/:path*"
+    },
+    {
+      "source": "/((?!assets/|images/|__mockup/|api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
